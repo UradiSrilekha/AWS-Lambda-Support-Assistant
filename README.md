@@ -225,8 +225,8 @@ aws-lambda-support-assistant/
 ### 1. Clone the repository
 
 ```bash
-git clone [https://github.com/YOUR_USERNAME/YOUR_REPOSITORY_NAME.git](https://github.com/YOUR_USERNAME/YOUR_REPOSITORY_NAME.git)
-cd YOUR_REPOSITORY_NAME
+git clone [https://github.com/UradiSrilekha/AWS-Lambda-Support-Assistant.git](https://github.com/UradiSrilekha/AWS-Lambda-Support-Assistant.git)
+cd AWS-Lambda-Support-Assistant
 ```
 
 ### 2. Create a virtual environment
