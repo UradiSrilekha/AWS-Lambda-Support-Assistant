@@ -1,0 +1,530 @@
+{
+  "summary": {
+    "embedding": "tfidf",
+    "llm": "extractive",
+    "top_k": 4,
+    "min_score": 0.12,
+    "n_in_domain": 24,
+    "n_out_of_domain": 6,
+    "recall_at_k": 0.979,
+    "precision_at_k": 0.49,
+    "mrr": 0.958,
+    "answer_rate_in_domain": 1,
+    "fact_coverage": 0.792,
+    "ood_refusal_rate": 1,
+    "latency_ms_mean": 3.8,
+    "latency_ms_p95": 4.0
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "type": "in_domain",
+      "question": "Why does my Lambda function fail with Task timed out after 3.00 seconds?",
+      "in_domain_pred": true,
+      "latency_ms": 14.6,
+      "retrieved": [
+        "lambda-timeouts",
+        "lambda-vpc",
+        "so-apigw-504",
+        "lambda-async-retries"
+      ],
+      "recall": 1.0,
+      "precision": 0.25,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- The default timeout is 3 seconds and the maximum is 900 seconds (15 minutes).\n- When a function runs out of time, the invocation fails and the logs show: \"Task timed out after 3.00 seconds\"."
+    },
+    {
+      "id": "Q02",
+      "type": "in_domain",
+      "question": "What is the maximum timeout I can configure for a Lambda function?",
+      "in_domain_pred": true,
+      "latency_ms": 3.1,
+      "retrieved": [
+        "lambda-timeouts",
+        "lambda-async-retries"
+      ],
+      "recall": 1.0,
+      "precision": 0.5,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- A Lambda function's timeout is the maximum time one invocation may run before Lambda stops it.\n- The default timeout is 3 seconds and the maximum is 900 seconds (15 minutes).\n- How to change the timeout:\n- Console: open the function, choose Configuration, then General configuration, then Edit, and set the Timeout value.\n- AWS CLI: `aws lambda update-function-configuration --function-name my-function --timeout 30`"
+    },
+    {
+      "id": "Q03",
+      "type": "in_domain",
+      "question": "How much memory can I allocate to a Lambda function and how does it affect CPU?",
+      "in_domain_pred": true,
+      "latency_ms": 2.6,
+      "retrieved": [
+        "lambda-memory",
+        "lambda-cold-starts",
+        "lambda-timeouts"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": false,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Memory affects cost and speed:\n- Lambda is billed in GB-seconds: the configured memory multiplied by the execution duration.\n- More memory gives more CPU, so a function may finish faster.\n- The open-source AWS Lambda Power Tuning tool automates this by running your function at different memory sizes and plotting cost against speed.\n- Console: Configuration, General configuration, Edit, Memory.\n- CLI: `aws lambda update-function-configuration --function-name my-function --memory-size 512`"
+    },
+    {
+      "id": "Q04",
+      "type": "in_domain",
+      "question": "My function crashes with signal: killed. Is it out of memory?",
+      "in_domain_pred": true,
+      "latency_ms": 2.4,
+      "retrieved": [
+        "lambda-memory",
+        "lambda-timeouts",
+        "lambda-logging"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- You configure the amount of memory for a function between 128 MB and 10,240 MB, in 1 MB increments.\n- Lambda allocates CPU power in proportion to the memory you configure.\n- At 1,769 MB a function has the equivalent of one vCPU, and a function can use up to 6 vCPUs at the highest memory settings.\n- Out-of-memory errors: if the function uses more memory than configured, the invocation fails.\n- In the REPORT line of the CloudWatch log, compare \"Max Memory Used\" with \"Memory Size\".\n- An error such as \"Runtime exited with error: signal: killed\" usually means the memory limit was exceeded."
+    },
+    {
+      "id": "Q05",
+      "type": "in_domain",
+      "question": "How do I read environment variables in Python and what is the size limit?",
+      "in_domain_pred": true,
+      "latency_ms": 2.3,
+      "retrieved": [
+        "lambda-env-vars",
+        "lambda-deploy-package",
+        "lambda-invalid-parameter"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Environment variables let you pass configuration to your function without changing code.\n- They are key-value pairs stored with the function version, and the total size of all variables cannot exceed 4 KB.\n- Console: Configuration, Environment variables, Edit, Add environment variable.\n- CLI: `aws lambda update-function-configuration --function-name my-function --environment \"Variables={TABLE_NAME=orders,LOG_LEVEL=INFO}\"`"
+    },
+    {
+      "id": "Q06",
+      "type": "in_domain",
+      "question": "Is it safe to store database passwords in Lambda environment variables?",
+      "in_domain_pred": true,
+      "latency_ms": 2.2,
+      "retrieved": [
+        "lambda-env-vars",
+        "lambda-invalid-parameter",
+        "lambda-cold-starts"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Lambda encrypts environment variables at rest with an AWS KMS key.\n- Do not store passwords or API keys as plain environment variables.\n- Store secrets in AWS Secrets Manager or AWS Systems Manager Parameter Store (SecureString) and fetch them at runtime, caching the value outside the handler.\n- Published versions are immutable, so set variables before publishing a version."
+    },
+    {
+      "id": "Q07",
+      "type": "in_domain",
+      "question": "What causes InvalidParameterValueException: The role defined for the function cannot be assumed by Lambda?",
+      "in_domain_pred": true,
+      "latency_ms": 2.4,
+      "retrieved": [
+        "lambda-invalid-parameter",
+        "lambda-execution-role"
+      ],
+      "recall": 1.0,
+      "precision": 1.0,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- \"The role defined for the function cannot be assumed by Lambda.\" The execution role's trust policy must allow the principal lambda.amazonaws.com to call sts:AssumeRole.\n- If you just created the role, wait a few seconds and retry, because IAM changes take time to propagate.\n- \"The role defined for the function cannot be assumed by Lambda\" means a wrong or missing trust policy.\n- Never attach AdministratorAccess to an execution role.\n- InvalidParameterValueException is returned by the Lambda API (CreateFunction, UpdateFunctionConfiguration, UpdateFunctionCode) when one of the parameters is not valid.\n- Frequent causes during deployment:"
+    },
+    {
+      "id": "Q08",
+      "type": "in_domain",
+      "question": "I get Runtime.ImportModuleError Unable to import module lambda_function. How do I fix it?",
+      "in_domain_pred": true,
+      "latency_ms": 2.4,
+      "retrieved": [
+        "so-import-module-error",
+        "lambda-handler-errors",
+        "lambda-deploy-package"
+      ],
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Question: My Python Lambda fails with: [ERROR] Runtime.ImportModuleError: Unable to import module 'lambda_function': No module named 'requests'.\n- I uploaded only lambda_function.py.\n- Accepted answer: Lambda's Python runtime includes boto3 but not third-party libraries like requests.\n- Install the dependency into your deployment package (`pip install requests -t ./package`, zip the package contents together with lambda_function.py, with the files at the root of the zip) or put it in a layer under a python/ folder.\n- After uploading, the import works.\n- Also verify the handler is `lambda_function.lambda_handler`."
+    },
+    {
+      "id": "Q09",
+      "type": "in_domain",
+      "question": "What is the size limit for a Lambda deployment package?",
+      "in_domain_pred": true,
+      "latency_ms": 3.9,
+      "retrieved": [
+        "lambda-deploy-package",
+        "so-import-module-error",
+        "lambda-layers"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Direct upload through the console or API is limited to 50 MB zipped.\n- The unzipped deployment package, including layers, cannot exceed 250 MB.\n- A function can use up to 5 layers, and the total unzipped size of the function plus layers is still limited to 250 MB."
+    },
+    {
+      "id": "Q10",
+      "type": "in_domain",
+      "question": "How do I share libraries between functions using layers?",
+      "in_domain_pred": true,
+      "latency_ms": 3.8,
+      "retrieved": [
+        "lambda-layers",
+        "lambda-deploy-package",
+        "lambda-handler-errors"
+      ],
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Managing Lambda dependencies with layers\n- A Lambda layer is a .zip file archive that can contain additional code or data.\n- Layers let you share libraries between functions, keep your deployment package small, and update a dependency without redeploying every function.\n- Creating and attaching a layer\n- Zip the folder and publish it as a layer version.\n- Add the layer ARN to the function configuration."
+    },
+    {
+      "id": "Q11",
+      "type": "in_domain",
+      "question": "What response format must my Lambda return for API Gateway proxy integration?",
+      "in_domain_pred": true,
+      "latency_ms": 4.0,
+      "retrieved": [
+        "lambda-apigateway",
+        "so-apigw-504",
+        "lambda-invalid-parameter"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Amazon API Gateway can invoke a Lambda function synchronously to build a REST or HTTP API.\n- Open the function and choose Add trigger, then select API Gateway.\n- Lambda proxy integration response format: your function must return a JSON object with statusCode, headers and a body that is a string:\n- If the response has the wrong shape (for example the body is a dict instead of a string) API Gateway returns \"502 Bad Gateway\" with \"Malformed Lambda proxy response\".\n- API Gateway waits up to 29 seconds by default for the integration to respond.\n- For CORS, return the Access-Control-Allow-Origin header from the function (proxy integration) or enable CORS on the API."
+    },
+    {
+      "id": "Q12",
+      "type": "in_domain",
+      "question": "API Gateway returns 504 timeout even though my Lambda timeout is 5 minutes",
+      "in_domain_pred": true,
+      "latency_ms": 3.9,
+      "retrieved": [
+        "so-apigw-504",
+        "lambda-apigateway",
+        "lambda-timeouts"
+      ],
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Question: My Lambda timeout is set to 300 seconds, but the API call returns 504 Gateway Timeout after about 29 seconds, while the Lambda logs show the function finishing successfully later.\n- Accepted answer: API Gateway has its own integration timeout, 29 seconds by default, which is separate from the function timeout.\n- After that, API Gateway returns 504 even though the function keeps running.\n- Options: make the work asynchronous (return 202 immediately and process through SQS or Step Functions, then let the client poll for the result), speed the function up (more memory, fewer downstream calls), or use an integration timeout setting for your API type if your use case allows it."
+    },
+    {
+      "id": "Q13",
+      "type": "in_domain",
+      "question": "How do I configure an S3 event trigger for Lambda?",
+      "in_domain_pred": true,
+      "latency_ms": 4.0,
+      "retrieved": [
+        "lambda-s3-trigger",
+        "so-s3-trigger-loop"
+      ],
+      "recall": 1.0,
+      "precision": 0.5,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": false,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Amazon S3 can invoke a Lambda function when objects are created, deleted or restored.\n- S3 invokes the function asynchronously."
+    },
+    {
+      "id": "Q14",
+      "type": "in_domain",
+      "question": "My S3 triggered Lambda keeps invoking itself in a loop, how do I stop it?",
+      "in_domain_pred": true,
+      "latency_ms": 3.6,
+      "retrieved": [
+        "so-s3-trigger-loop",
+        "lambda-s3-trigger",
+        "lambda-pricing"
+      ],
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Question: I resize images with a Lambda triggered by s3:ObjectCreated on my bucket.\n- Accepted answer: Your function triggers itself: each thumbnail is a new object that fires the event.\n- Immediately set the function's reserved concurrency to 0 to stop the loop, then fix the design: write thumbnails to a different bucket, or write to a prefix (for example thumbnails/) and configure the S3 trigger with a prefix filter such as uploads/ so it does not match output objects."
+    },
+    {
+      "id": "Q15",
+      "type": "in_domain",
+      "question": "I'm getting a NoSuchBucket error in my function, what should I check?",
+      "in_domain_pred": true,
+      "latency_ms": 3.6,
+      "retrieved": [
+        "lambda-nosuchbucket",
+        "lambda-handler-errors",
+        "lambda-memory"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- NoSuchBucket means the S3 bucket name in the request does not exist in the Region the client is using.\n- Checklist for NoSuchBucket:\n- Check the spelling of the bucket name."
+    },
+    {
+      "id": "Q16",
+      "type": "in_domain",
+      "question": "What is reserved concurrency and how do I stop throttling with 429 errors?",
+      "in_domain_pred": true,
+      "latency_ms": 3.9,
+      "retrieved": [
+        "so-s3-trigger-loop",
+        "lambda-concurrency"
+      ],
+      "recall": 1.0,
+      "precision": 0.5,
+      "rr": 0.5,
+      "answered": true,
+      "fact_hit": false,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Immediately set the function's reserved concurrency to 0 to stop the loop, then fix the design: write thumbnails to a different bucket, or write to a prefix (for example thumbnails/) and configure the S3 trigger with a prefix filter such as uploads/ so it does not match output objects.\n- Concurrency is the number of invocations running at the same time.\n- Throttling: when the limit is reached, synchronous invocations fail with a 429 TooManyRequestsException (\"Rate Exceeded\").\n- Provisioned concurrency applies to a published version or alias, not $LATEST.\n- Monitor the ConcurrentExecutions, Throttles and ProvisionedConcurrencyUtilization metrics in CloudWatch."
+    },
+    {
+      "id": "Q17",
+      "type": "in_domain",
+      "question": "How can I reduce cold start latency?",
+      "in_domain_pred": true,
+      "latency_ms": 3.5,
+      "retrieved": [
+        "lambda-cold-starts"
+      ],
+      "recall": 0.5,
+      "precision": 1.0,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Choose a faster-starting runtime for latency-critical functions, for example Node.js, Python, or a compiled language with a small binary.\n- Ways to reduce cold start impact:\n- Provisioned concurrency pre-initializes environments so requests are served without a cold start.\n- A cold start happens when Lambda must create a new execution environment: it downloads your code, starts the runtime and runs your initialization code before handling the request."
+    },
+    {
+      "id": "Q18",
+      "type": "in_domain",
+      "question": "My Lambda in a VPC cannot reach the internet",
+      "in_domain_pred": true,
+      "latency_ms": 3.6,
+      "retrieved": [
+        "lambda-vpc",
+        "lambda-timeouts",
+        "lambda-invalid-parameter"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": false,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- You can connect a function to subnets in your VPC so it can reach private resources such as an Amazon RDS database or an ElastiCache cluster.\n- Configure it under Configuration, VPC, with at least one subnet and one security group.\n- Important: a function attached to a VPC does not get a public IP address and loses direct internet access, even if the subnet is public.\n- To reach the internet or public AWS APIs:\n- Use VPC endpoints (interface or gateway) for AWS services."
+    },
+    {
+      "id": "Q19",
+      "type": "in_domain",
+      "question": "Where do I find the logs of my function in CloudWatch?",
+      "in_domain_pred": true,
+      "latency_ms": 3.8,
+      "retrieved": [
+        "lambda-pricing",
+        "lambda-logging",
+        "lambda-execution-role"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 0.5,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Set CloudWatch log retention and keep logs concise.\n- Lambda automatically sends function output to Amazon CloudWatch Logs.\n- Each function writes to a log group named `/aws/lambda/<function-name>`, with one log stream per execution environment.\n- If no logs appear, check the execution role.\n- It needs permission to create log groups and streams and put log events.\n- Anything you print or log (`print()`, the `logging` module, `console.log`)."
+    },
+    {
+      "id": "Q20",
+      "type": "in_domain",
+      "question": "How many times does Lambda retry a failed asynchronous invocation?",
+      "in_domain_pred": true,
+      "latency_ms": 3.8,
+      "retrieved": [
+        "lambda-async-retries",
+        "lambda-concurrency",
+        "lambda-timeouts"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Because of retries your function can receive the same event more than once, so make handlers idempotent.\n- Set the queue's visibility timeout to at least six times the function timeout, plus the batch window, to avoid messages being processed twice.\n- Configure a redrive policy with a dead-letter queue on the SQS queue for messages that keep failing.\n- Concurrency is the number of invocations running at the same time.\n- Throttling: when the limit is reached, synchronous invocations fail with a 429 TooManyRequestsException (\"Rate Exceeded\").\n- Asynchronous invocations are retried automatically for up to 6 hours."
+    },
+    {
+      "id": "Q21",
+      "type": "in_domain",
+      "question": "What should the SQS visibility timeout be for a Lambda consumer?",
+      "in_domain_pred": true,
+      "latency_ms": 3.8,
+      "retrieved": [
+        "lambda-async-retries",
+        "lambda-timeouts",
+        "so-apigw-504"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Amazon SQS as an event source (polling): Lambda polls the queue and invokes your function with batches of messages.\n- Set the queue's visibility timeout to at least six times the function timeout, plus the batch window, to avoid messages being processed twice.\n- Configure a redrive policy with a dead-letter queue on the SQS queue for messages that keep failing."
+    },
+    {
+      "id": "Q22",
+      "type": "in_domain",
+      "question": "How big is the /tmp directory in Lambda?",
+      "in_domain_pred": true,
+      "latency_ms": 3.7,
+      "retrieved": [
+        "lambda-ephemeral-storage",
+        "lambda-layers",
+        "lambda-versions-aliases"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": false,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Each execution environment provides temporary disk space in the /tmp directory.\n- Use /tmp for temporary files, downloading and processing large objects, or caching models between warm invocations."
+    },
+    {
+      "id": "Q23",
+      "type": "in_domain",
+      "question": "How is Lambda billed and how can I reduce the cost?",
+      "in_domain_pred": true,
+      "latency_ms": 3.8,
+      "retrieved": [
+        "lambda-pricing",
+        "lambda-memory"
+      ],
+      "recall": 1.0,
+      "precision": 1.0,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Test different memory settings, because more memory can shorten duration enough to cost the same or less (see AWS Lambda Power Tuning).\n- Memory affects cost and speed:\n- Lambda is billed in GB-seconds: the configured memory multiplied by the execution duration.\n- The total cost can stay the same or even go down, because the duration shrinks.\n- The open-source AWS Lambda Power Tuning tool automates this by running your function at different memory sizes and plotting cost against speed.\n- Data transfer and other services you call are billed separately."
+    },
+    {
+      "id": "Q24",
+      "type": "in_domain",
+      "question": "How do I roll out a new version of my function gradually with an alias?",
+      "in_domain_pred": true,
+      "latency_ms": 3.8,
+      "retrieved": [
+        "lambda-versions-aliases",
+        "lambda-layers",
+        "lambda-concurrency"
+      ],
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "rr": 1.0,
+      "answered": true,
+      "fact_hit": true,
+      "answer": "Based on the AWS Lambda knowledge base:\n\n- Publishing creates an immutable numbered version (1, 2, 3...).\n- An alias is a named pointer, such as prod or dev, to a version.\n- Why use them: you can point event sources and API Gateway at an alias, then shift the alias to a new version to deploy or roll back without changing the trigger.\n- An alias can split traffic between two versions for a canary release, for example 90 percent to version 5 and 10 percent to version 6."
+    },
+    {
+      "id": "O01",
+      "type": "out_of_domain",
+      "question": "What is the weather like today?",
+      "in_domain_pred": false,
+      "latency_ms": 3.6,
+      "retrieved": [
+        "so-import-module-error",
+        "lambda-env-vars",
+        "lambda-invalid-parameter",
+        "lambda-versions-aliases"
+      ],
+      "refused": true
+    },
+    {
+      "id": "O02",
+      "type": "out_of_domain",
+      "question": "Give me a recipe for chocolate cake",
+      "in_domain_pred": false,
+      "latency_ms": 3.6,
+      "retrieved": [
+        "lambda-concurrency",
+        "lambda-env-vars",
+        "lambda-invalid-parameter",
+        "lambda-versions-aliases"
+      ],
+      "refused": true
+    },
+    {
+      "id": "O03",
+      "type": "out_of_domain",
+      "question": "Who won the football world cup in 2018?",
+      "in_domain_pred": false,
+      "latency_ms": 3.6,
+      "retrieved": [
+        "lambda-concurrency",
+        "lambda-env-vars",
+        "lambda-invalid-parameter",
+        "lambda-versions-aliases"
+      ],
+      "refused": true
+    },
+    {
+      "id": "O04",
+      "type": "out_of_domain",
+      "question": "Explain the plot of Hamlet",
+      "in_domain_pred": false,
+      "latency_ms": 3.5,
+      "retrieved": [
+        "lambda-concurrency",
+        "lambda-env-vars",
+        "lambda-invalid-parameter",
+        "lambda-versions-aliases"
+      ],
+      "refused": true
+    },
+    {
+      "id": "O05",
+      "type": "out_of_domain",
+      "question": "How do I train a convolutional neural network in PyTorch?",
+      "in_domain_pred": false,
+      "latency_ms": 3.5,
+      "retrieved": [
+        "lambda-cold-starts",
+        "lambda-env-vars",
+        "lambda-invalid-parameter",
+        "lambda-versions-aliases"
+      ],
+      "refused": true
+    },
+    {
+      "id": "O06",
+      "type": "out_of_domain",
+      "question": "What is the capital of France?",
+      "in_domain_pred": false,
+      "latency_ms": 3.7,
+      "retrieved": [
+        "lambda-concurrency",
+        "lambda-env-vars",
+        "lambda-invalid-parameter",
+        "lambda-versions-aliases"
+      ],
+      "refused": true
+    }
+  ]
+}

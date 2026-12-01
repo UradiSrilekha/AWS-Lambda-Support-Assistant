@@ -1,0 +1,17 @@
+TITLE: Lambda execution roles and resource-based policies
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+CATEGORY: security
+
+Lambda uses two kinds of permissions.
+
+1. The execution role is an IAM role that the function assumes when it runs. It defines what the function may do, such as writing logs or reading from S3 or DynamoDB. Its trust policy must allow lambda.amazonaws.com. Start with the managed policy AWSLambdaBasicExecutionRole for CloudWatch Logs, then add only the specific actions and resources the function needs (least privilege).
+
+2. The resource-based policy attached to the function defines who may invoke it, for example S3, API Gateway, EventBridge or another AWS account. Console triggers add it automatically; with the CLI use `aws lambda add-permission`.
+
+Typical errors:
+- "User is not authorized to perform: lambda:InvokeFunction" means the caller lacks invoke permission (a resource-based policy or IAM policy is missing).
+- "AccessDeniedException" inside the function code means the execution role is missing an action for the AWS service being called.
+- "The role defined for the function cannot be assumed by Lambda" means a wrong or missing trust policy.
+
+Use IAM policy conditions such as aws:SourceArn and aws:SourceAccount on resource-based policies to avoid the confused deputy problem. Never attach AdministratorAccess to an execution role.

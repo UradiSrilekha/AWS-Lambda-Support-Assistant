@@ -1,0 +1,8 @@
+TITLE: Stack Overflow style: S3 trigger Lambda runs in an infinite loop and bill exploded
+SOURCE: Stack Overflow (paraphrased sample)
+URL: https://stackoverflow.com/questions/tagged/amazon-s3+aws-lambda
+CATEGORY: community
+
+Question: I resize images with a Lambda triggered by s3:ObjectCreated on my bucket. I save the thumbnail back to the same bucket and now the function runs thousands of times. How do I stop it?
+
+Accepted answer: Your function triggers itself: each thumbnail is a new object that fires the event. Immediately set the function's reserved concurrency to 0 to stop the loop, then fix the design: write thumbnails to a different bucket, or write to a prefix (for example thumbnails/) and configure the S3 trigger with a prefix filter such as uploads/ so it does not match output objects. Add a check at the top of the handler that returns early if the key starts with thumbnails/.

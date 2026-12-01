@@ -1,0 +1,28 @@
+TITLE: Logging and monitoring Lambda with CloudWatch
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs.html
+CATEGORY: troubleshooting
+
+Lambda automatically sends function output to Amazon CloudWatch Logs. Each function writes to a log group named `/aws/lambda/<function-name>`, with one log stream per execution environment.
+
+If no logs appear, check the execution role. It needs permission to create log groups and streams and put log events. The managed policy AWSLambdaBasicExecutionRole grants logs:CreateLogGroup, logs:CreateLogStream and logs:PutLogEvents.
+
+What gets logged:
+- Anything you print or log (`print()`, the `logging` module, `console.log`).
+- START, END and REPORT lines. REPORT shows Duration, Billed Duration, Memory Size and Max Memory Used, which is the quickest way to tune memory and timeouts.
+
+Tips:
+- Use structured JSON logging and include the request ID (`context.aws_request_id`).
+- View logs in the console under the Monitor tab, with CloudWatch Logs Insights, or from the CLI with `aws logs tail /aws/lambda/my-function --follow`.
+- Set a retention period on the log group; the default is to keep logs forever, which costs money.
+- Use CloudWatch metrics (Invocations, Errors, Duration, Throttles) and set alarms on Errors and Throttles. AWS X-Ray active tracing helps find slow downstream calls.
+
+Basic Python logging:
+```python
+import logging
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+def lambda_handler(event, context):
+    logger.info("Received event: %s", event)
+```

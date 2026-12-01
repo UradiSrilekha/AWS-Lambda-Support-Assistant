@@ -1,0 +1,17 @@
+TITLE: Lambda pricing and cost optimization
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://aws.amazon.com/lambda/pricing/
+CATEGORY: cost
+
+AWS Lambda pricing has three main components: the number of requests, the duration of execution (billed in GB-seconds based on configured memory and run time, rounded to the millisecond), and optional features such as provisioned concurrency and extra ephemeral storage. Data transfer and other services you call are billed separately.
+
+The monthly free tier includes 1 million requests and 400,000 GB-seconds of compute time. Check the pricing page for current rates, which vary by Region and by architecture.
+
+Cost optimization tips:
+- Right-size memory. Test different memory settings, because more memory can shorten duration enough to cost the same or less (see AWS Lambda Power Tuning).
+- Use the Arm-based Graviton2 architecture (arm64), which has a lower price per GB-second and often better performance for compatible code.
+- Reduce duration: reuse connections, avoid unnecessary calls, and set sensible timeouts so a stuck function does not run for minutes.
+- Avoid recursive invocation loops, for example a function writing to the bucket that triggers it. Use reserved concurrency as a safety cap.
+- Filter events at the source (S3 prefix and suffix filters, event source filtering for SQS and DynamoDB) so the function is not invoked for events it ignores.
+- Set CloudWatch log retention and keep logs concise.
+- Use provisioned concurrency only for latency-sensitive workloads and scale it down when not needed.

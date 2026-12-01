@@ -1,0 +1,14 @@
+TITLE: Asynchronous invocation, retries and dead-letter queues
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/invocation-async.html
+CATEGORY: scaling
+
+When a function is invoked asynchronously (for example by S3, SNS or EventBridge), Lambda places the event in an internal queue and returns immediately. If the function returns an error, Lambda retries twice by default, with delays between attempts. You can configure the maximum retry attempts (0 to 2) and the maximum event age (60 seconds up to 6 hours).
+
+Events that still fail, or expire, can be sent to a destination or a dead-letter queue (DLQ):
+- On-failure destinations can be an Amazon SQS queue, SNS topic, EventBridge bus or another Lambda function, and include details about the error. Destinations are the recommended approach.
+- A dead-letter queue is an SQS queue or SNS topic configured on the function and receives only the event payload.
+
+Because of retries your function can receive the same event more than once, so make handlers idempotent.
+
+Amazon SQS as an event source (polling): Lambda polls the queue and invokes your function with batches of messages. Set the queue's visibility timeout to at least six times the function timeout, plus the batch window, to avoid messages being processed twice. If the function throws an error, the whole batch returns to the queue unless you enable partial batch responses (ReportBatchItemFailures). Configure a redrive policy with a dead-letter queue on the SQS queue for messages that keep failing.

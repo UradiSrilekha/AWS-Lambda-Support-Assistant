@@ -1,0 +1,9 @@
+{
+  "backend": "sentence-transformers",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "documents": 22,
+  "chunks": 49,
+  "chunk_size": 800,
+  "chunk_overlap": 120,
+  "seconds": 60.54
+}

@@ -1,0 +1,8 @@
+TITLE: Stack Overflow style: Unable to import module 'lambda_function' No module named 'requests'
+SOURCE: Stack Overflow (paraphrased sample)
+URL: https://stackoverflow.com/questions/tagged/aws-lambda
+CATEGORY: community
+
+Question: My Python Lambda fails with: [ERROR] Runtime.ImportModuleError: Unable to import module 'lambda_function': No module named 'requests'. It works on my laptop. I uploaded only lambda_function.py. Contact me at dev.user@example.com if you need the logs.
+
+Accepted answer: Lambda's Python runtime includes boto3 but not third-party libraries like requests. Install the dependency into your deployment package (`pip install requests -t ./package`, zip the package contents together with lambda_function.py, with the files at the root of the zip) or put it in a layer under a python/ folder. After uploading, the import works. Also verify the handler is `lambda_function.lambda_handler`.

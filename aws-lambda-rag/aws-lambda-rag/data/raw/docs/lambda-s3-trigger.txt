@@ -1,0 +1,31 @@
+TITLE: Configuring an Amazon S3 event trigger for Lambda
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html
+CATEGORY: triggers
+
+Amazon S3 can invoke a Lambda function when objects are created, deleted or restored. S3 invokes the function asynchronously.
+
+Setup:
+1. In the function, choose Add trigger, select S3, pick the bucket, and select event types such as "All object create events" (s3:ObjectCreated:*). Optionally add a prefix or suffix filter, for example prefix `uploads/` and suffix `.jpg`.
+2. Lambda needs a resource-based policy that lets S3 invoke it. The console adds it. With the CLI or infrastructure as code you must grant it yourself, scoped to the bucket:
+```bash
+aws lambda add-permission --function-name my-function --statement-id s3invoke \
+  --action lambda:InvokeFunction --principal s3.amazonaws.com \
+  --source-arn arn:aws:s3:::my-bucket --source-account <ACCOUNT_ID>
+```
+3. The function's execution role also needs s3:GetObject on the bucket if it reads the object.
+
+Reading the event:
+```python
+from urllib.parse import unquote_plus
+
+def lambda_handler(event, context):
+    for record in event["Records"]:
+        bucket = record["s3"]["bucket"]["name"]
+        key = unquote_plus(record["s3"]["object"]["key"])
+```
+Object keys in the event are URL-encoded, so spaces appear as `+`. Decode them with unquote_plus or you will get NoSuchKey errors.
+
+Avoid recursive loops: if the function writes its output into the same bucket and prefix that triggers it, it invokes itself endlessly and costs money. Write results to a different bucket or a different prefix that your trigger filter excludes.
+
+If the trigger does not fire, check the event type, the prefix/suffix filter, the resource-based policy, and whether the bucket and function are in the same Region.

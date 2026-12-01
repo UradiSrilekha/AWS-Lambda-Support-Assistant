@@ -1,0 +1,13 @@
+TITLE: Lambda /tmp ephemeral storage
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html
+CATEGORY: configuration
+
+Each execution environment provides temporary disk space in the /tmp directory. The default size is 512 MB and you can configure it up to 10,240 MB (10 GB). Extra storage beyond 512 MB is billed by GB-second.
+
+Use /tmp for temporary files, downloading and processing large objects, or caching models between warm invocations. The contents may persist for the life of the execution environment, but you must not depend on it: a new environment starts empty and files are not shared across concurrent environments.
+
+Set the size with:
+`aws lambda update-function-configuration --function-name my-function --ephemeral-storage Size=2048`
+
+Errors such as "OSError: [Errno 28] No space left on device" mean /tmp is full. Delete temporary files when finished, stream large objects instead of saving them, or increase ephemeral storage. For persistent or shared storage use Amazon S3 or mount an Amazon EFS file system (which requires the function to be in a VPC).

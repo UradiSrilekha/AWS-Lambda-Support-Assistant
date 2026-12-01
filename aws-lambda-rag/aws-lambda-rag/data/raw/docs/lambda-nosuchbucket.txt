@@ -1,0 +1,30 @@
+TITLE: Troubleshooting NoSuchBucket and AccessDenied errors from Lambda
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+CATEGORY: troubleshooting
+
+NoSuchBucket means the S3 bucket name in the request does not exist in the Region the client is using. AccessDenied means the bucket exists but the caller is not allowed to perform the action.
+
+Checklist for NoSuchBucket:
+- Check the spelling of the bucket name. Bucket names are globally unique and case-sensitive in practice (lowercase only).
+- Make sure the client is created in the bucket's Region, for example `boto3.client("s3", region_name="eu-west-1")`.
+- Pass the bucket name only, not an `s3://` URL or an ARN, to SDK calls.
+- If the name comes from an event, decode the key and use the bucket field from the event.
+
+Checklist for AccessDenied from inside Lambda:
+- The function's execution role (not your own user) must allow the action, for example s3:GetObject or s3:PutObject on `arn:aws:s3:::my-bucket/*`. Listing needs s3:ListBucket on `arn:aws:s3:::my-bucket` without the `/*`.
+- Check the bucket policy for explicit Deny statements and the S3 Block Public Access settings.
+- If the bucket is encrypted with a customer managed KMS key, the role also needs kms:Decrypt (and kms:GenerateDataKey for writes).
+- A function inside a VPC needs an S3 gateway endpoint or a NAT gateway to reach S3.
+
+Example execution role policy:
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject", "s3:PutObject"],
+    "Resource": "arn:aws:s3:::my-bucket/*"
+  }]
+}
+```

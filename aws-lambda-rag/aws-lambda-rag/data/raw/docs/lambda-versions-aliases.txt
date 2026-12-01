@@ -1,0 +1,16 @@
+TITLE: Lambda versions and aliases
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html
+CATEGORY: deployment
+
+Lambda keeps your editable code and configuration as $LATEST. Publishing creates an immutable numbered version (1, 2, 3...). An alias is a named pointer, such as prod or dev, to a version.
+
+Why use them: you can point event sources and API Gateway at an alias, then shift the alias to a new version to deploy or roll back without changing the trigger. An alias can split traffic between two versions for a canary release, for example 90 percent to version 5 and 10 percent to version 6.
+
+Commands:
+```bash
+aws lambda publish-version --function-name my-function
+aws lambda create-alias --function-name my-function --name prod --function-version 3
+aws lambda update-alias --function-name my-function --name prod --function-version 4
+```
+Provisioned concurrency is configured on a version or alias, not on $LATEST.

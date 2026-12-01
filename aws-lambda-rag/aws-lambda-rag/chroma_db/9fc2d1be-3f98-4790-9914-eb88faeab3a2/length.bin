@@ -1,0 +1,3 @@
+A function can use up to 5 layers. The combined unzipped size of the function and all layers must stay below 250 MB. Layers are extracted to the `/opt` directory at runtime, and `/opt/python` is on the Python path automatically.
+
+Layer versions are immutable. To update a dependency publish a new layer version and update each function to use the new version ARN. Contact: <EMAIL>, account <ACCOUNT_I

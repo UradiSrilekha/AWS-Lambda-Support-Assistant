@@ -1,0 +1,17 @@
+TITLE: Lambda memory and CPU allocation
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+CATEGORY: configuration
+
+You configure the amount of memory for a function between 128 MB and 10,240 MB, in 1 MB increments. Lambda allocates CPU power in proportion to the memory you configure. At 1,769 MB a function has the equivalent of one vCPU, and a function can use up to 6 vCPUs at the highest memory settings.
+
+Out-of-memory errors: if the function uses more memory than configured, the invocation fails. In the REPORT line of the CloudWatch log, compare "Max Memory Used" with "Memory Size". An error such as "Runtime exited with error: signal: killed" usually means the memory limit was exceeded.
+
+Memory affects cost and speed:
+- Lambda is billed in GB-seconds: the configured memory multiplied by the execution duration.
+- More memory gives more CPU, so a function may finish faster. The total cost can stay the same or even go down, because the duration shrinks.
+- Right-size the setting by testing several values. The open-source AWS Lambda Power Tuning tool automates this by running your function at different memory sizes and plotting cost against speed.
+
+How to change memory:
+- Console: Configuration, General configuration, Edit, Memory.
+- CLI: `aws lambda update-function-configuration --function-name my-function --memory-size 512`

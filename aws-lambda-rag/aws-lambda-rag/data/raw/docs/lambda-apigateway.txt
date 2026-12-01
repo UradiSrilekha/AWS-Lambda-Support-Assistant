@@ -1,0 +1,31 @@
+TITLE: Configuring an API Gateway trigger for Lambda
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+CATEGORY: triggers
+
+Amazon API Gateway can invoke a Lambda function synchronously to build a REST or HTTP API.
+
+Setup steps:
+1. Open the function and choose Add trigger, then select API Gateway.
+2. Choose HTTP API (lower cost, lower latency) or REST API (more features such as usage plans and request validation).
+3. Choose the security: Open, or IAM, or for HTTP APIs a JWT authorizer.
+4. Add the trigger. The console also adds a resource-based policy that allows apigateway.amazonaws.com to invoke the function (lambda:InvokeFunction). If you use the CLI or IaC, you must add that permission yourself with `aws lambda add-permission`.
+
+Lambda proxy integration response format: your function must return a JSON object with statusCode, headers and a body that is a string:
+```python
+import json
+
+def lambda_handler(event, context):
+    return {
+        "statusCode": 200,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps({"message": "ok"}),
+    }
+```
+If the response has the wrong shape (for example the body is a dict instead of a string) API Gateway returns "502 Bad Gateway" with "Malformed Lambda proxy response".
+
+Other points:
+- API Gateway waits up to 29 seconds by default for the integration to respond. If the function runs longer you get a 504 Gateway Timeout.
+- For CORS, return the Access-Control-Allow-Origin header from the function (proxy integration) or enable CORS on the API.
+- Synchronous request and response payloads are limited to 6 MB for Lambda.
+- Authentication: use IAM, Lambda authorizers, Amazon Cognito or JWT authorizers.

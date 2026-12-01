@@ -1,0 +1,25 @@
+TITLE: Understanding and reducing Lambda cold starts
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+CATEGORY: performance
+
+A cold start happens when Lambda must create a new execution environment: it downloads your code, starts the runtime and runs your initialization code before handling the request. Later invocations that reuse the same environment are warm and skip this work.
+
+Ways to reduce cold start impact:
+- Provisioned concurrency pre-initializes environments so requests are served without a cold start.
+- SnapStart caches a snapshot of the initialized environment and is supported for Java and also for some other runtimes such as Python and .NET; check the documentation for supported runtimes and Regions.
+- Keep the deployment package small and import only what you need. Large dependencies and container images take longer to load.
+- Initialize SDK clients, database connections and models outside the handler so warm invocations reuse them.
+- Allocate more memory; extra CPU speeds up initialization.
+- Avoid attaching a function to a VPC unless you need it. Modern VPC networking adds little overhead, but misconfiguration can add delays.
+- Choose a faster-starting runtime for latency-critical functions, for example Node.js, Python, or a compiled language with a small binary.
+
+Example of initialization outside the handler:
+```python
+import boto3
+
+s3 = boto3.client("s3")  # created once per execution environment
+
+def lambda_handler(event, context):
+    return s3.list_buckets()["Buckets"]
+```

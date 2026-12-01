@@ -1,0 +1,21 @@
+TITLE: Configuring and troubleshooting Lambda function timeout
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html
+CATEGORY: configuration
+
+A Lambda function's timeout is the maximum time one invocation may run before Lambda stops it. The default timeout is 3 seconds and the maximum is 900 seconds (15 minutes).
+
+When a function runs out of time, the invocation fails and the logs show: "Task timed out after 3.00 seconds".
+
+How to change the timeout:
+- Console: open the function, choose Configuration, then General configuration, then Edit, and set the Timeout value.
+- AWS CLI: `aws lambda update-function-configuration --function-name my-function --timeout 30`
+
+Common causes of timeouts and fixes:
+- The default of 3 seconds is too low for the work. Raise the timeout to a realistic value, plus a safety margin.
+- A slow downstream call (database, HTTP API). Set explicit client timeouts that are shorter than the function timeout so you can handle the error yourself.
+- Too little memory. CPU power scales with memory, so a CPU-bound function runs faster with more memory. See the memory configuration guide.
+- A function attached to a VPC that cannot reach the internet. Calls to public endpoints hang until the timeout. Add a NAT gateway or a VPC endpoint.
+- Cold start initialization work. Move heavy setup outside the handler and consider provisioned concurrency.
+
+Remember that other services have their own limits. Amazon API Gateway has an integration timeout of 29 seconds by default, so a synchronous API backed by Lambda must respond within that limit even if the function timeout is longer. For long-running work, use asynchronous invocation, SQS, or Step Functions.

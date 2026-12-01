@@ -1,0 +1,22 @@
+TITLE: Fixing Lambda handler and import errors
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+CATEGORY: troubleshooting
+
+The handler setting tells Lambda which function to run. For Python it has the form `file_name.function_name`. For example, the handler `lambda_function.lambda_handler` runs the function `lambda_handler` in `lambda_function.py`. For Node.js the format is `index.handler` for the `handler` export in `index.js`.
+
+Common errors:
+
+Runtime.HandlerNotFound: "Handler 'lambda_handler' missing on module 'lambda_function'". The module loaded, but the function name in the handler setting does not exist. Check spelling and make sure the function is defined at module level.
+
+Runtime.ImportModuleError: "Unable to import module 'lambda_function'". The file name in the handler setting does not match your file, the file is not at the root of the zip, or a dependency is missing. Typical fixes:
+- Confirm the .py file is at the top level of the zip, not inside a sub folder.
+- Install dependencies into the package or a layer. A missing library appears as "No module named 'requests'".
+- Make sure compiled libraries were built for Lambda's Linux and the correct CPU architecture.
+
+A correct minimal Python handler:
+```python
+def lambda_handler(event, context):
+    return {"statusCode": 200, "body": "Hello from Lambda"}
+```
+To change the handler, open Configuration, Runtime settings, Edit, and update the Handler field.

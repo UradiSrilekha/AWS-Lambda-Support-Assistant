@@ -1,0 +1,8 @@
+TITLE: Stack Overflow style: API Gateway returns 504 Endpoint request timed out but Lambda timeout is 5 minutes
+SOURCE: Stack Overflow (paraphrased sample)
+URL: https://stackoverflow.com/questions/tagged/aws-api-gateway
+CATEGORY: community
+
+Question: My Lambda timeout is set to 300 seconds, but the API call returns 504 Gateway Timeout after about 29 seconds, while the Lambda logs show the function finishing successfully later.
+
+Accepted answer: API Gateway has its own integration timeout, 29 seconds by default, which is separate from the function timeout. After that, API Gateway returns 504 even though the function keeps running. Options: make the work asynchronous (return 202 immediately and process through SQS or Step Functions, then let the client poll for the result), speed the function up (more memory, fewer downstream calls), or use an integration timeout setting for your API type if your use case allows it.

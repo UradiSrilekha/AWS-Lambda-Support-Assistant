@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><title>Lambda layers</title>
+<meta name="kb-url" content="https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html">
+<meta name="kb-category" content="deployment"><meta name="kb-source" content="AWS Lambda Developer Guide (scraped HTML sample)">
+<script>var tracking = true;</script><style>.x{color:red}</style></head><body>
+<nav><a href="/">Home</a> | <a href="/docs">Docs</a> | Skip to content</nav>
+<h1>Managing Lambda dependencies with layers</h1>
+<p>A <strong>Lambda layer</strong> is a .zip file archive that can contain additional code or data. Layers let you share libraries between functions, keep your deployment package small, and update a dependency without redeploying every function.</p>
+<h2>Creating and attaching a layer</h2>
+<ol><li>Install the libraries into a folder named <code>python</code> (Python) or <code>nodejs/node_modules</code> (Node.js).</li>
+<li>Zip the folder and publish it as a layer version.</li>
+<li>Add the layer ARN to the function configuration.</li></ol>
+<pre>mkdir python
+pip install requests -t python/
+zip -r layer.zip python
+aws lambda publish-layer-version --layer-name my-deps --zip-file fileb://layer.zip --compatible-runtimes python3.12</pre>
+<p>A function can use up to 5 layers. The combined unzipped size of the function and all layers must stay below 250 MB. Layers are extracted to the <code>/opt</code> directory at runtime, and <code>/opt/python</code> is on the Python path automatically.</p>
+<p>Layer versions are immutable. To update a dependency publish a new layer version and update each function to use the new version ARN. Contact: docs-team@example.com, account 123456789012.</p>
+<footer>Copyright &copy; 2024 Example Corp. All rights reserved. <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a></footer>
+</body></html>

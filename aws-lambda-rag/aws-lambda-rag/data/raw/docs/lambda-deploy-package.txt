@@ -1,0 +1,28 @@
+TITLE: Lambda deployment packages, layers and size limits
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-package.html
+CATEGORY: deployment
+
+You can deploy a function as a .zip file archive or as a container image.
+
+.zip archives:
+- Direct upload through the console or API is limited to 50 MB zipped.
+- Larger packages must be uploaded to Amazon S3 first and referenced from the function. The unzipped deployment package, including layers, cannot exceed 250 MB.
+- The zip must contain your code and dependencies at the root. If the file is empty or the structure is wrong you get "Uploaded file must be a non-empty zip".
+
+Container images:
+- Images can be up to 10 GB and must be stored in Amazon ECR in the same Region as the function.
+- Use the AWS provided base images or add the runtime interface client to your own image.
+
+Layers:
+- A layer is a zip archive with libraries, a custom runtime or other dependencies. A function can use up to 5 layers, and the total unzipped size of the function plus layers is still limited to 250 MB.
+- For Python, place packages under `python/` inside the layer zip; for Node.js use `nodejs/node_modules/`.
+
+Packaging Python dependencies:
+```bash
+pip install -r requirements.txt --target ./package
+cd package && zip -r ../function.zip . && cd ..
+zip function.zip lambda_function.py
+aws lambda update-function-code --function-name my-function --zip-file fileb://function.zip
+```
+Build packages for the same architecture (x86_64 or arm64) as the function, especially for libraries with compiled code such as numpy.

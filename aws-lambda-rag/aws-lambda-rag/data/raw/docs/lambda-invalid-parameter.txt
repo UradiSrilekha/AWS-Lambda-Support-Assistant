@@ -1,0 +1,26 @@
+TITLE: InvalidParameterValueException when creating or updating a function
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/API_CreateFunction.html
+CATEGORY: troubleshooting
+
+InvalidParameterValueException is returned by the Lambda API (CreateFunction, UpdateFunctionConfiguration, UpdateFunctionCode) when one of the parameters is not valid. The message tells you which one. Frequent causes during deployment:
+
+- "The role defined for the function cannot be assumed by Lambda." The execution role's trust policy must allow the principal lambda.amazonaws.com to call sts:AssumeRole. If you just created the role, wait a few seconds and retry, because IAM changes take time to propagate.
+- "Uploaded file must be a non-empty zip". The zip is empty, corrupted, or the upload used the wrong encoding. With the CLI use `--zip-file fileb://function.zip` (fileb, not file).
+- Unsupported or deprecated runtime identifier, for example a runtime that has reached end of support cannot be used to create new functions. Choose a currently supported runtime such as python3.12 or later.
+- An invalid handler format, memory outside 128-10,240 MB, or timeout above 900 seconds.
+- Invalid environment variables, for example exceeding 4 KB total or using reserved keys.
+- Subnet or security group IDs that do not exist or belong to a different VPC when attaching the function to a VPC.
+
+Trust policy required for the execution role:
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {"Service": "lambda.amazonaws.com"},
+    "Action": "sts:AssumeRole"
+  }]
+}
+```
+Read the full error message in the console or CLI output; it names the offending parameter.

@@ -1,0 +1,23 @@
+TITLE: Lambda concurrency, throttling and scaling
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+CATEGORY: scaling
+
+Concurrency is the number of invocations running at the same time. By default an AWS account has a limit of 1,000 concurrent executions per Region, shared by all functions. You can request an increase.
+
+Throttling: when the limit is reached, synchronous invocations fail with a 429 TooManyRequestsException ("Rate Exceeded"). Asynchronous invocations are retried automatically for up to 6 hours.
+
+Controls:
+- Reserved concurrency guarantees a function a slice of the account limit and also caps it at that number. Setting it to 0 effectively turns the function off. It is free.
+- Provisioned concurrency keeps a requested number of execution environments initialized and ready, which removes cold starts for those instances. It is billed while configured.
+- For event sources such as SQS you can set maximum concurrency on the event source mapping to protect downstream systems.
+
+CLI examples:
+```bash
+aws lambda put-function-concurrency --function-name my-function --reserved-concurrent-executions 100
+aws lambda put-provisioned-concurrency-config --function-name my-function \
+  --qualifier prod --provisioned-concurrent-executions 10
+```
+Provisioned concurrency applies to a published version or alias, not $LATEST.
+
+Monitor the ConcurrentExecutions, Throttles and ProvisionedConcurrencyUtilization metrics in CloudWatch.

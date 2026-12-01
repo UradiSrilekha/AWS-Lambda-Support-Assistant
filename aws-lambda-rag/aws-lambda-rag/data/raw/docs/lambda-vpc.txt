@@ -1,0 +1,16 @@
+TITLE: Lambda functions in a VPC and internet access
+SOURCE: AWS Lambda Developer Guide (paraphrased)
+URL: https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html
+CATEGORY: networking
+
+You can connect a function to subnets in your VPC so it can reach private resources such as an Amazon RDS database or an ElastiCache cluster. Configure it under Configuration, VPC, with at least one subnet and one security group. Use subnets in at least two Availability Zones for resilience.
+
+Important: a function attached to a VPC does not get a public IP address and loses direct internet access, even if the subnet is public. To reach the internet or public AWS APIs:
+- Place the function in private subnets and route 0.0.0.0/0 through a NAT gateway in a public subnet, or
+- Use VPC endpoints (interface or gateway) for AWS services. Amazon S3 and DynamoDB support gateway endpoints, which are free.
+
+Symptoms of missing connectivity: calls to external APIs or AWS services hang until the function times out ("Task timed out after ... seconds").
+
+Permissions: the execution role needs the AWSLambdaVPCAccessExecutionRole managed policy (ec2:CreateNetworkInterface, ec2:DescribeNetworkInterfaces, ec2:DeleteNetworkInterface).
+
+Security groups: allow outbound traffic from the function's security group, and allow the function's security group on the inbound rules of the target resource, for example port 5432 on a PostgreSQL database. For database connections use Amazon RDS Proxy to avoid exhausting connections when many functions run at once.
