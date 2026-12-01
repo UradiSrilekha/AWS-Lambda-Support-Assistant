@@ -1,4 +1,4 @@
-# AWS-Lambda-Support-Assistant
+
 # AWS Lambda Support Assistant
 
 An interactive **Streamlit web application** designed to help users explore AWS Lambda-related information, troubleshoot common issues, and receive guided support.
